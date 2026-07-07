@@ -6,4 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './note-detail-page.html',
   styleUrl: './note-detail-page.css',
 })
-export class NoteDetailPage {}
+export default class NoteDetailPage {}
