@@ -11,7 +11,7 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.userSignal() !== null)
   private userRoles = computed(() => this.userSignal()?.roles || [])
 
-  // readonly currentUser = this.userSignal.asReadonly()
+  readonly currentUser = this.userSignal.asReadonly()
 
   private readonly USERS: User[] = [
     {
@@ -36,9 +36,9 @@ export class AuthService {
   ]
 
   private readonly VALID_PASSWORD: Record<string, string> = {
-    "user": "123456",
-    "admin": "admin123",
-    "guest": "123"
+    "usuario": "123456",
+    "administrador": "admin123",
+    "invitado": "123"
   }
 
   login = ({username, password}: AuthLoginRequest): boolean =>{
@@ -120,10 +120,10 @@ export class AuthService {
   }
 
   hasAnyRole = (roles: string[]): boolean =>{
-    return this.userRoles().some((role) => this.userRoles().includes(role))
+    return roles.some((role) => this.userRoles().includes(role))
   }
 
   getCurrentUser = (): User | null =>{
-    return this.userSignal()
+    return this.currentUser()
   }
 }

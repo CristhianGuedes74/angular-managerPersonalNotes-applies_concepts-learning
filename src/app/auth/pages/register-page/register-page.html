@@ -1,1 +1,27 @@
-<p>register-page works!</p>
+<form [formGroup]="registerModel">
+  <section>
+    <div>
+      <h4>Register</h4>
+    </div>
+    <section>
+      <div>
+        <label for="username">Nombre de usuario</label>
+        <input formControlName="username" type="text" name="username" id="username" placeholder="Ingrese su usuario...">
+      </div>
+      <div>
+        <label for="email">Correo electrónico</label>
+        <input formControlName="email" type="email" name="email" id="email">
+      </div>
+      <div>
+        <label for="password">Contraseña</label>
+        <input formControlName="password" type="password" name="password" id="password">
+      </div>
+      <button 
+        (click)="onRegisterSubmit()" type="button" [disabled]="registerModel.invalid"
+      >Registrar</button>
+    </section>
+    <section>
+      <span>Ya tienes una cuenta? <a routerLink="/login">Inicia sesión</a></span>
+    </section>
+  </section>
+</form>

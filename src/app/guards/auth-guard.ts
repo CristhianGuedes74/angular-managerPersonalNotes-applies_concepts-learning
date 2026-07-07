@@ -6,6 +6,10 @@ export const authGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService)
   const router = inject(Router)
 
+  /* if(authService.hasRole("admin")){
+    router.navigate(["/note/admin"])
+  } */
+
   if(authService.isAuthenticated()){
     return true
   }

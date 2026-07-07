@@ -1,1 +1,9 @@
-<p>user-profile-page works!</p>
+<section>
+  @if(user()){
+    <article>
+      <span>Nombre de usuario: {{user()?.username}}</span>
+      <span>Correo electrónico: {{user()?.email}}</span>
+      <b>Rol: {{user()?.roles}}</b>
+    </article>
+  }
+</section>

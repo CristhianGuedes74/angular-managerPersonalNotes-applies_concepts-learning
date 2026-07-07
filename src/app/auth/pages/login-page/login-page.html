@@ -1,1 +1,23 @@
-<p>login-page works!</p>
+<form [formGroup]="loginModel">
+  <section>
+    <div>
+      <h4>Login</h4>
+    </div>
+    <section>
+      <div>
+        <label for="username">Nombre de usuario</label>
+        <input formControlName="username" type="text" name="username" id="username" placeholder="Ingrese su usuario...">
+      </div>
+      <div>
+        <label for="password">Contraseña</label>
+        <input formControlName="password" type="password" name="password" id="password">
+      </div>
+      <button
+        (click)="onLoginSubmit()" type="submit" [disabled]="loginModel.invalid"
+      >Ingresar</button>
+    </section>
+    <section>
+      <span>No tienes cuenta? <a routerLink="/register">Regístrate</a></span>
+    </section>
+  </section>
+</form>

@@ -9,11 +9,13 @@ export const routes: Routes = [
     path: "login",
     loadComponent: () => import("./auth/pages/login-page/login-page"),
     canActivate: [loginGuard],
+    title: "Iniciar sesión | Gestor de Notas",
   },
   {
     path: "register",
     loadComponent: () => import("./auth/pages/register-page/register-page"),
     canActivate: [loginGuard],
+    title: "Registrarse | Gestor de Notas",
   },
   {
     path: "note",
@@ -22,33 +24,43 @@ export const routes: Routes = [
       {
         path: "",
         component: NotePage,
-      },
-      {
-        path: "new",
-        loadComponent: () => import("./note/pages/forms/note-new-form-page/note-new-form-page"),
-        // canActivate: [authGuard],
+        title: "Gestor de Notas",
       },
       {
         path: ":id",
         loadComponent: () => import("./note/pages/note-detail-page/note-detail-page"),
         // canActivate: [authGuard],
+        title: "Detalle de nota | Gestor de Notas",
       },
       {
         path: ":id/edit",
         loadComponent: () => import("./note/pages/forms/note-edit-form-page/note-edit-form-page"),
         // canActivate: [authGuard],
+        title: "Editar nota | Gestor de Notas",
+      },
+      {
+        path: "new",
+        loadComponent: () => import("./note/pages/forms/note-new-form-page/note-new-form-page"),
+        // canActivate: [authGuard],
+        title: "Nueva nota | Gestor de Notas",
       },
       {
         path: "admin",
         loadComponent: () => import("./note/pages/note-admin-page/note-admin-page"),
         canActivate: [roleGuard(["admin"])],
+        title: "Gestor de Notas (Administrador)",
+      },
+      {
+        path: "**",
+        redirectTo: ""
       },
     ],
   },
   {
     path: "profile",
-    loadChildren: () => import("./user/pages/user-profile-page/user-profile-page"),
+    loadComponent: () => import("./user/pages/user-profile-page/user-profile-page"),
     canActivate: [authGuard],
+    title: "Perfil | Gestor de Notas",
   },
   {
     path: "",

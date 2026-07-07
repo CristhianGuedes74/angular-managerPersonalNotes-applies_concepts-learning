@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { AuthService } from '../../../auth/services/auth-service';
 
 @Component({
   selector: 'app-user-profile-page',
@@ -6,4 +7,7 @@ import { Component } from '@angular/core';
   templateUrl: './user-profile-page.html',
   styleUrl: './user-profile-page.css',
 })
-export default class UserProfilePage {}
+export default class UserProfilePage {
+  private authService = inject(AuthService)
+  user = this.authService.getCurrentUser
+}

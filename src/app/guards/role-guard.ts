@@ -11,11 +11,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
       return true
     }
 
-    router.navigate(["/note"],{
-      queryParams: {
-        error: "No puedes acceder a esta página con tu role actual"
-      }
-    })
+    router.navigate(["/note"])
 
     return false
   }
