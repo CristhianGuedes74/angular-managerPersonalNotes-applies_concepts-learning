@@ -1,3 +1,16 @@
-<p>note-page works!</p>
+<main>
+  <section>
+    @for(note of notes(); track note.id){
+      <div>
+        <p>{{note.title}}</p>
+        <p>{{note.description}}</p>
+        <p>{{note.userId}}</p>
+        <p>{{note.createdAt}}</p>
+      </div>
+    }@empty {
+      <p>No hay notas registradas...</p>
+    }
+  </section>
+</main>
 <button (click)="onLogout()" type="button">Cerrar sesión</button>
 <button routerLink="/profile" type="button">Ir a perfil</button>

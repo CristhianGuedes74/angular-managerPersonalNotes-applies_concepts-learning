@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../../auth/services/auth-service';
 import { RouterLink } from "@angular/router";
+import { NoteService } from '../../services/note-service';
 
 @Component({
   selector: 'app-note-page',
@@ -9,7 +10,10 @@ import { RouterLink } from "@angular/router";
   styleUrl: './note-page.css',
 })
 export class NotePage {
+  private noteService = inject(NoteService)
   private authService = inject(AuthService)
+
+  notes = this.noteService.userNotes
   
   onLogout = (): void =>{
     this.authService.logout()
