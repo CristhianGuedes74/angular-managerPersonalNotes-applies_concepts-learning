@@ -51,12 +51,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: "**",
-    redirectTo: "note"
-  },
-  {
     path: "",
     pathMatch: 'full',
     redirectTo: "note",
+  },
+  {
+    path: "**",
+    redirectTo: "note"
   },
 ];
