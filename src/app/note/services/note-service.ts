@@ -9,16 +9,14 @@ export class NoteService {
   private authService = inject(AuthService)
   private notesSignal = signal<Note[]>([])
 
+  readonly notes = this.notesSignal.asReadonly()
+
   readonly userNotes = computed((): Note[] => {
     const user = this.authService.currentUser()
-    const notes = this.notesSignals()
+    const notes = this.notes()
     if (!user) return []
     return notes.filter((note) => note.userId === user.id)
   })
-
-  private get notesSignals() {
-    return this.notesSignal
-  }
 
   constructor() {
     effect(() => {
@@ -64,7 +62,7 @@ export class NoteService {
     if (!user) return
 
     const storageKey = this.getStorageKey(user.id)
-    const notes = this.notesSignal()
+    const notes = this.notes()
     localStorage.setItem(storageKey, JSON.stringify(notes))
   }
 
@@ -79,7 +77,7 @@ export class NoteService {
     const user = this.authService.getCurrentUser()
     if (!user) return false
 
-    const allNotes = this.notesSignal()
+    const allNotes = this.notes()
     const maxId = allNotes.length > 0 ? Math.max(...allNotes.map(n => n.id)) : 0
 
     const newNote: Note = {
@@ -100,15 +98,16 @@ export class NoteService {
   getNoteById = (id: number): Note | undefined => {
     const user = this.authService.getCurrentUser()
     if (!user) return undefined
-
-    return this.notesSignal().find(note => note.id === id && note.userId === user.id)
+    const notesByUser = this.notes()
+    return notesByUser.find(note => note.id === id && note.userId === user.id)
   }
 
   updateNote = (id: number, data: NoteDTO): boolean => {
     const user = this.authService.getCurrentUser()
     if (!user) return false
 
-    const noteIndex = this.notesSignal().findIndex(note => note.id === id && note.userId === user.id)
+    const notes = this.notes()
+    const noteIndex = notes.findIndex(note => note.id === id && note.userId === user.id)
     if (noteIndex === -1) return false
 
     this.notesSignal.update(notes => {

@@ -4,7 +4,6 @@ export interface User{
   email: string
   // password: string
   roles: string[]
-  token?: string
 }
 
 export interface AuthResponse{
