@@ -18,7 +18,7 @@ export default class NoteDetailPage implements OnInit {
   note: Note | undefined
   noteId: number = 0
 
-  ngOnInit = (): void => {
+  ngOnInit(): void {
     this.noteId = Number(this.route.snapshot.paramMap.get('id'))
     this.note = this.noteService.getNoteById(this.noteId)
   }
