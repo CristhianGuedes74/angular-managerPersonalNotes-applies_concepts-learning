@@ -1,1 +1,31 @@
-<p>note-edit-form-page works!</p>
+<main>
+  @if(note){
+    <h1>Editar Nota</h1>
+
+    <form [formGroup]="noteForm" (ngSubmit)="onSubmit()">
+      <div>
+        <label for="title">Título:</label>
+        <input id="title" type="text" formControlName="title" />
+        @if(noteForm.get('title')?.invalid && noteForm.get('title')?.touched){
+          <small>El título es requerido (máx 100 caracteres)</small>
+        }
+      </div>
+
+      <div>
+        <label for="description">Descripción:</label>
+        <textarea id="description" formControlName="description" rows="4"></textarea>
+        @if(noteForm.get('description')?.invalid && noteForm.get('description')?.touched){
+          <small>Máximo 500 caracteres</small>
+        }
+      </div>
+
+      <div>
+        <button type="submit" [disabled]="noteForm.invalid">Guardar</button>
+        <button type="button" [routerLink]="['/note', note.id]">Cancelar</button>
+      </div>
+    </form>
+  }@else {
+    <p>Nota no encontrada.</p>
+    <button routerLink="/note" type="button">Volver</button>
+  }
+</main>

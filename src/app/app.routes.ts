@@ -20,6 +20,7 @@ export const routes: Routes = [
   {
     path: "note",
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       {
         path: "",
@@ -27,21 +28,8 @@ export const routes: Routes = [
         title: "Gestor de Notas",
       },
       {
-        path: ":id",
-        loadComponent: () => import("./note/pages/note-detail-page/note-detail-page"),
-        // canActivate: [authGuard],
-        title: "Detalle de nota | Gestor de Notas",
-      },
-      {
-        path: ":id/edit",
-        loadComponent: () => import("./note/pages/forms/note-edit-form-page/note-edit-form-page"),
-        // canActivate: [authGuard],
-        title: "Editar nota | Gestor de Notas",
-      },
-      {
         path: "new",
         loadComponent: () => import("./note/pages/forms/note-new-form-page/note-new-form-page"),
-        // canActivate: [authGuard],
         title: "Nueva nota | Gestor de Notas",
       },
       {
@@ -49,6 +37,16 @@ export const routes: Routes = [
         loadComponent: () => import("./note/pages/note-admin-page/note-admin-page"),
         canActivate: [roleGuard(["admin"])],
         title: "Gestor de Notas (Administrador)",
+      },
+      {
+        path: ":id",
+        loadComponent: () => import("./note/pages/note-detail-page/note-detail-page"),
+        title: "Detalle de nota | Gestor de Notas",
+      },
+      {
+        path: ":id/edit",
+        loadComponent: () => import("./note/pages/forms/note-edit-form-page/note-edit-form-page"),
+        title: "Editar nota | Gestor de Notas",
       },
       {
         path: "**",

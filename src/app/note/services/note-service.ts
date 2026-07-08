@@ -6,57 +6,121 @@ import { AuthService } from '../../auth/services/auth-service';
   providedIn: 'root',
 })
 export class NoteService {
-  //!
-  private notesSignals = signal<Note[]>([])
   private authService = inject(AuthService)
-  readonly userNotes = computed((): Note[] =>{
+  private notesSignal = signal<Note[]>([])
+
+  readonly userNotes = computed((): Note[] => {
     const user = this.authService.currentUser()
     const notes = this.notesSignals()
-    if(!user) return []
-
+    if (!user) return []
     return notes.filter((note) => note.userId === user.id)
   })
 
-  private loadNotes = (): void =>{
-    const user = this.authService.getCurrentUser()
+  private get notesSignals() {
+    return this.notesSignal
+  }
 
-    if(!user){
-      this.notesSignals.set([])
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser()
+      if (user) {
+        this.loadNotes()
+      } else {
+        this.notesSignal.set([])
+      }
+    })
+  }
+
+  private getStorageKey(userId: number): string {
+    return `notes_user_${userId}`
+  }
+
+  private loadNotes = (): void => {
+    const user = this.authService.getCurrentUser()
+    if (!user) {
+      this.notesSignal.set([])
       return
     }
 
-    const storageKey = `storage_${user.id}`
+    const storageKey = this.getStorageKey(user.id)
     const saved = localStorage.getItem(storageKey)
 
-    if(!saved) return
+    if (!saved) {
+      this.notesSignal.set([])
+      return
+    }
 
     try {
       const notes = JSON.parse(saved) as Note[]
-      this.notesSignals.set(notes)
+      this.notesSignal.set(notes)
     } catch (error) {
-      console.error("Error al cargar las notas.");
-      this.notesSignals.set([])
+      console.error("Error al cargar las notas.")
+      this.notesSignal.set([])
     }
   }
 
-  removeNote = (id: number): void =>{
-    this.notesSignals.update(
-      (notes) => notes.filter((note) => note.id !== id)
-    )
+  private saveNotes = (): void => {
+    const user = this.authService.getCurrentUser()
+    if (!user) return
+
+    const storageKey = this.getStorageKey(user.id)
+    const notes = this.notesSignal()
+    localStorage.setItem(storageKey, JSON.stringify(notes))
   }
 
-  addNote = (note: NoteDTO): void =>{
+  removeNote = (id: number): void => {
+    this.notesSignal.update(
+      (notes) => notes.filter((note) => note.id !== id)
+    )
+    this.saveNotes()
+  }
+
+  addNote = (note: NoteDTO): boolean => {
     const user = this.authService.getCurrentUser()
+    if (!user) return false
+
+    const allNotes = this.notesSignal()
+    const maxId = allNotes.length > 0 ? Math.max(...allNotes.map(n => n.id)) : 0
+
     const newNote: Note = {
-      id: this.notesSignals().length + 1,
+      id: maxId + 1,
       title: note.title,
       description: note.description || "",
       createdAt: new Date(),
-      userId: user?.id!
+      userId: user.id
     }
 
-    this.notesSignals.update(
-      (notes) => [... notes, newNote]
+    this.notesSignal.update(
+      (notes) => [...notes, newNote]
     )
+    this.saveNotes()
+    return true
+  }
+
+  getNoteById = (id: number): Note | undefined => {
+    const user = this.authService.getCurrentUser()
+    if (!user) return undefined
+
+    return this.notesSignal().find(note => note.id === id && note.userId === user.id)
+  }
+
+  updateNote = (id: number, data: NoteDTO): boolean => {
+    const user = this.authService.getCurrentUser()
+    if (!user) return false
+
+    const noteIndex = this.notesSignal().findIndex(note => note.id === id && note.userId === user.id)
+    if (noteIndex === -1) return false
+
+    this.notesSignal.update(notes => {
+      const updated = [...notes]
+      updated[noteIndex] = {
+        ...updated[noteIndex],
+        title: data.title,
+        description: data.description || ""
+      }
+      return updated
+    })
+    this.saveNotes()
+    return true
   }
 }

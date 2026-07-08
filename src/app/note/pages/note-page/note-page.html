@@ -1,16 +1,29 @@
 <main>
+  <h1>Mis Notas</h1>
+
+  <div style="margin-bottom: 1rem;">
+    <button routerLink="/note/new" type="button">Crear nueva nota</button>
+  </div>
+
   <section>
     @for(note of notes(); track note.id){
-      <div>
-        <p>{{note.title}}</p>
-        <p>{{note.description}}</p>
-        <p>{{note.userId}}</p>
-        <p>{{note.createdAt}}</p>
+      <div style="border: 1px solid #ccc; padding: 1rem; margin-bottom: 0.5rem;">
+        <h3>{{note.title}}</h3>
+        @if(note.description){
+          <p>{{note.description}}</p>
+        }
+        <small>Creada: {{note.createdAt | date:'short'}}</small>
+        <div style="margin-top: 0.5rem;">
+          <button [routerLink]="['/note', note.id]" type="button">Ver</button>
+        </div>
       </div>
     }@empty {
       <p>No hay notas registradas...</p>
     }
   </section>
+
+  <div style="margin-top: 2rem;">
+    <button (click)="onLogout()" type="button">Cerrar sesión</button>
+    <button routerLink="/profile" type="button">Ir a perfil</button>
+  </div>
 </main>
-<button (click)="onLogout()" type="button">Cerrar sesión</button>
-<button routerLink="/profile" type="button">Ir a perfil</button>

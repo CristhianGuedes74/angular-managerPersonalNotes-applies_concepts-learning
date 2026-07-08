@@ -28,7 +28,7 @@ export default class RegisterPage {
     const isRegisterValid = this.authService.register({
       username: register.username!, email: register.email!, password: register.password!})
     
-    if(isRegisterValid){
+    if(isRegisterValid.success){
       console.log(`Sesión iniciada, usuario: ${register.username} y correo: ${register.email}.`);
       this.router.navigate(["/note"])
     }

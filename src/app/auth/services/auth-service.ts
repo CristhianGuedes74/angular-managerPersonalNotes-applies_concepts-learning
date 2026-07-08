@@ -13,7 +13,10 @@ export class AuthService {
 
   readonly currentUser = this.userSignal.asReadonly()
 
-  private readonly USERS: User[] = [
+  private USERS_KEY = 'auth_users'
+  private PASSWORDS_KEY = 'auth_passwords'
+
+  private readonly DEFAULT_USERS: User[] = [
     {
       id: 999,
       roles: ["user"],
@@ -25,7 +28,7 @@ export class AuthService {
       roles: ["user", "admin"],
       username: "administrador",
       email: "cAdmin@outlook.es"
-      
+
     },
     {
       id: 1001,
@@ -35,56 +38,88 @@ export class AuthService {
     },
   ]
 
-  private readonly VALID_PASSWORD: Record<string, string> = {
+  private readonly DEFAULT_PASSWORDS: Record<string, string> = {
     "usuario": "123456",
     "administrador": "admin123",
     "invitado": "123"
   }
 
-  login = ({username, password}: AuthLoginRequest): boolean =>{
-    const user = this.USERS.find((u) => u.username === username)
+  private users = signal<User[]>([...this.DEFAULT_USERS])
+  private passwords = signal<Record<string, string>>({ ...this.DEFAULT_PASSWORDS })
 
-    if(!user){
+  constructor() {
+    this.loadFromStorage()
+  }
+
+  private loadFromStorage = (): void => {
+    const savedUsers = localStorage.getItem(this.USERS_KEY)
+    const savedPasswords = localStorage.getItem(this.PASSWORDS_KEY)
+
+    if (savedUsers && savedPasswords) {
+      try {
+        this.users.set(JSON.parse(savedUsers))
+        this.passwords.set(JSON.parse(savedPasswords))
+      } catch {
+        this.users.set([...this.DEFAULT_USERS])
+        this.passwords.set({ ...this.DEFAULT_PASSWORDS })
+      }
+    }
+  }
+
+  private saveToStorage = (): void => {
+    localStorage.setItem(this.USERS_KEY, JSON.stringify(this.users()))
+    localStorage.setItem(this.PASSWORDS_KEY, JSON.stringify(this.passwords()))
+  }
+
+  login = ({ username, password }: AuthLoginRequest): boolean => {
+    const user = this.users().find((u) => u.username === username)
+
+    if (!user) {
       return false
     }
 
-    const validPassword = this.VALID_PASSWORD[username]
-    if(password !== validPassword){
+    const validPassword = this.passwords()[username]
+    if (password !== validPassword) {
       return false
     }
 
     this.userSignal.set(user)
     localStorage.setItem("user", JSON.stringify(user))
-    
+
     return true
   }
 
-  register = ({password, username, email}: AuthRegisterRequest): AuthResponse =>{
-    const userExist = this.USERS.find((u) => u.username === username)
-    if(userExist){
+  register = ({ password, username, email }: AuthRegisterRequest): AuthResponse => {
+    const userExist = this.users().find((u) => u.username === username)
+    if (userExist) {
       return {
         message: "Nombre de usuario ya en uso",
         success: false
       }
     }
 
-    const userEmailExist = this.USERS.find((u) => u.email === email)
-    if(userEmailExist){
+    const userEmailExist = this.users().find((u) => u.email === email)
+    if (userEmailExist) {
       return {
         message: "Correo ya en uso",
         success: false
       }
     }
 
+    const maxId = Math.max(...this.users().map(u => u.id), 0)
     const newUser: User = {
-      id: this.USERS.length + 1,
+      id: maxId + 1,
       username,
       email,
       roles: ["user"]
     }
 
-    this.USERS.push(newUser)
-    this.VALID_PASSWORD[username] = password
+    this.users.update(users => [...users, newUser])
+    this.passwords.update(p => ({ ...p, [username]: password }))
+    this.saveToStorage()
+
+    this.userSignal.set(newUser)
+    localStorage.setItem("user", JSON.stringify(newUser))
 
     return {
       message: "Usuario registrado",
@@ -93,37 +128,39 @@ export class AuthService {
     }
   }
 
-  logout = (): void =>{
+  logout = (): void => {
     this.userSignal.set(null)
     localStorage.removeItem("user")
     this.router.navigate(["/login"])
   }
 
-  checkAuth = (): boolean =>{
+  checkAuth = (): boolean => {
     const saved = localStorage.getItem("user")
-    if(saved){
+    if (saved) {
       try {
         const parse = JSON.parse(saved) as User
-        this.userSignal.set(parse)
-        return true
+        const userExists = this.users().find(u => u.id === parse.id)
+        if (userExists) {
+          this.userSignal.set(userExists)
+          return true
+        }
       } catch (error) {
         console.error("Error en cargar el usuario", error);
-        localStorage.removeItem("user")
-        return false
       }
+      localStorage.removeItem("user")
     }
     return false
   }
 
-  hasRole = (role: string): boolean =>{
+  hasRole = (role: string): boolean => {
     return this.userRoles().includes(role)
   }
 
-  hasAnyRole = (roles: string[]): boolean =>{
+  hasAnyRole = (roles: string[]): boolean => {
     return roles.some((role) => this.userRoles().includes(role))
   }
 
-  getCurrentUser = (): User | null =>{
+  getCurrentUser = (): User | null => {
     return this.currentUser()
   }
 }
