@@ -144,7 +144,7 @@ export class AuthService {
     this.router.navigate(["/login"])
   }
 
-  checkAuth = (): boolean => {
+  checkAuth = (): AuthResponse => {
     const saved = localStorage.getItem("user")
     if (saved) {
       try {
@@ -152,14 +152,21 @@ export class AuthService {
         const userExists = this.users().find(u => u.id === parse.id)
         if (userExists) {
           this.userSignal.set(userExists)
-          return true
+          return {
+            message: "Sesión de usuario recuperada",
+            success: true,
+            user: userExists
+          }
         }
       } catch (error) {
         console.error("Error en cargar el usuario", error);
       }
       localStorage.removeItem("user")
     }
-    return false
+    return {
+      message: "Sesión caducada",
+      success: false
+    }
   }
 
   hasRole = (role: string): boolean => {
