@@ -1,9 +1,12 @@
-<section>
+<section class="container py-4" style="max-width: 500px;">
   @if(user()){
-    <article>
-      <span>Nombre de usuario: {{user()?.username}}</span>
-      <span>Correo electrónico: {{user()?.email}}</span>
-      <b>Rol: {{user()?.roles}}</b>
+    <article class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Perfil</h2>
+        <p class="mb-2">Nombre de usuario: {{user()?.username}}</p>
+        <p class="mb-2">Correo electrónico: {{user()?.email}}</p>
+        <p class="mb-0"><b>Rol: {{user()?.roles}}</b></p>
+      </div>
     </article>
   }
 </section>

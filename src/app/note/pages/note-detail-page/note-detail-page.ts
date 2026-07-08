@@ -8,7 +8,6 @@ import { Note } from '../../../interfaces/note.interface';
   selector: 'app-note-detail-page',
   imports: [RouterLink, DatePipe],
   templateUrl: './note-detail-page.html',
-  styleUrl: './note-detail-page.css',
 })
 export default class NoteDetailPage implements OnInit {
   private route = inject(ActivatedRoute)
@@ -21,6 +20,9 @@ export default class NoteDetailPage implements OnInit {
   ngOnInit(): void {
     this.noteId = Number(this.route.snapshot.paramMap.get('id'))
     this.note = this.noteService.getNoteById(this.noteId)
+    if(!this.note){
+      this.router.navigate(["/note"])
+    }
   }
 
   onDelete = (): void => {

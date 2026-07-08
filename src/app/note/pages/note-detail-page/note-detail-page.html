@@ -1,18 +1,22 @@
-<main>
+<main class="container py-4">
   @if(note){
-    <h1>{{note.title}}</h1>
-    @if(note.description){
-      <p>{{note.description}}</p>
-    }
-    <small>Creada: {{note.createdAt | date:'short'}}</small>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h3">{{note.title}}</h1>
+        @if(note.description){
+          <p class="card-text">{{note.description}}</p>
+        }
+        <small class="text-muted">Creada: {{note.createdAt | date:'short'}}</small>
 
-    <div style="margin-top: 1rem;">
-      <button [routerLink]="['/note', note.id, 'edit']" type="button">Editar</button>
-      <button (click)="onDelete()" type="button">Eliminar</button>
-      <button routerLink="/note" type="button">Volver</button>
+        <div class="mt-3 d-flex gap-2">
+          <button [routerLink]="['/note', note.id, 'edit']" type="button" class="btn btn-primary">Editar</button>
+          <button (click)="onDelete()" type="button" class="btn btn-danger">Eliminar</button>
+          <button routerLink="/note" type="button" class="btn btn-outline-secondary">Volver</button>
+        </div>
+      </div>
     </div>
   }@else {
-    <p>Nota no encontrada.</p>
-    <button routerLink="/note" type="button">Volver</button>
+    <p class="text-muted">Nota no encontrada.</p>
+    <button routerLink="/note" type="button" class="btn btn-outline-secondary">Volver</button>
   }
 </main>

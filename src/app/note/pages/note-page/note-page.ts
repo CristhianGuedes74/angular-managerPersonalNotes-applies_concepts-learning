@@ -8,7 +8,6 @@ import { NoteService } from '../../services/note-service';
   selector: 'app-note-page',
   imports: [RouterLink, DatePipe],
   templateUrl: './note-page.html',
-  styleUrl: './note-page.css',
 })
 export class NotePage {
   private noteService = inject(NoteService)

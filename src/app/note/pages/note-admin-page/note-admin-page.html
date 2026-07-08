@@ -1,5 +1,7 @@
-<p>note-admin-page works!</p>
-<button (click)="onLogout()" type="button">Cerrar sesión</button>
-<button routerLink="/profile" type="button">Ir a perfil</button>
-
-
+<main class="container py-4">
+  <p>note-admin-page works!</p>
+  <div class="d-flex gap-2">
+    <button (click)="onLogout()" type="button" class="btn btn-outline-secondary">Cerrar sesión</button>
+    <button routerLink="/profile" type="button" class="btn btn-outline-secondary">Ir a perfil</button>
+  </div>
+</main>

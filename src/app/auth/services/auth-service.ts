@@ -71,22 +71,32 @@ export class AuthService {
     localStorage.setItem(this.PASSWORDS_KEY, JSON.stringify(this.passwords()))
   }
 
-  login = ({ username, password }: AuthLoginRequest): boolean => {
+  login = ({ username, password }: AuthLoginRequest): AuthResponse => {
     const user = this.users().find((u) => u.username === username)
 
     if (!user) {
-      return false
+      return {
+        message: "No existe esa cuenta",
+        success: false,
+      }
     }
 
     const validPassword = this.passwords()[username]
     if (password !== validPassword) {
-      return false
+      return {
+        message: "Credenciales incorrectos",
+        success: false,
+      }
     }
 
     this.userSignal.set(user)
     localStorage.setItem("user", JSON.stringify(user))
 
-    return true
+    return {
+      message: "Usuario iniciado",
+      success: true,
+      user: user
+    }
   }
 
   register = ({ password, username, email }: AuthRegisterRequest): AuthResponse => {

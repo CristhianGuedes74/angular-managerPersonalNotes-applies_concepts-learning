@@ -5,7 +5,6 @@ import { AuthService } from '../../../auth/services/auth-service';
   selector: 'app-note-admin-page',
   imports: [],
   templateUrl: './note-admin-page.html',
-  styleUrl: './note-admin-page.css',
 })
 export default class NoteAdminPage {
   private authService = inject(AuthService)

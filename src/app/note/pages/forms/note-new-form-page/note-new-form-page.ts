@@ -2,12 +2,12 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NoteService } from '../../../services/note-service';
+import { handlerErrorMessage } from '../../../../utils/errors.message';
 
 @Component({
   selector: 'app-note-new-form-page',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './note-new-form-page.html',
-  styleUrl: './note-new-form-page.css',
 })
 export default class NoteNewFormPage {
   private noteService = inject(NoteService)
@@ -15,9 +15,11 @@ export default class NoteNewFormPage {
   private fb = inject(FormBuilder)
 
   noteForm = this.fb.group({
-    title: ["", [Validators.required, Validators.minLength(1), Validators.maxLength(100)]],
+    title: ["", [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
     description: ["", [Validators.maxLength(500)]],
   })
+
+  getErrorMessage = (controlName: string) => handlerErrorMessage(this.noteForm, controlName)
 
   onSubmit = (): void => {
     if (this.noteForm.invalid) return

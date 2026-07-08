@@ -3,12 +3,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NoteService } from '../../../services/note-service';
 import { Note } from '../../../../interfaces/note.interface';
+import { handlerErrorMessage } from '../../../../utils/errors.message';
 
 @Component({
   selector: 'app-note-edit-form-page',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './note-edit-form-page.html',
-  styleUrl: './note-edit-form-page.css',
 })
 export default class NoteEditFormPage implements OnInit {
   private route = inject(ActivatedRoute)
@@ -24,7 +24,9 @@ export default class NoteEditFormPage implements OnInit {
     description: ["", [Validators.maxLength(500)]],
   })
 
-  ngOnInit = (): void => {
+  getErrorMessage = (controlName: string) => handlerErrorMessage(this.noteForm, controlName)
+
+  ngOnInit (): void {
     this.noteId = Number(this.route.snapshot.paramMap.get('id'))
     this.note = this.noteService.getNoteById(this.noteId)
 
@@ -33,7 +35,9 @@ export default class NoteEditFormPage implements OnInit {
         title: this.note.title,
         description: this.note.description || ""
       })
+      return
     }
+    this.router.navigate(["/note"])
   }
 
   onSubmit = (): void => {
